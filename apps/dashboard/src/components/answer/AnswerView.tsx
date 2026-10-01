@@ -7,7 +7,7 @@ import { ProbabilitiesTable } from './ProbabilitiesTable';
 export function AnswerView({ answer }: { answer: JevAnswer }) {
   if (answer.type === 'noul') {
     return (
-      <p className="text-sm text-slate-700">
+      <p className="text-sm text-ink-muted">
         Noul probability: <span className="font-semibold">{formatPercent(answer.noul, 1)}</span>
       </p>
     );
@@ -15,10 +15,10 @@ export function AnswerView({ answer }: { answer: JevAnswer }) {
   if (answer.type === 'choice') {
     return (
       <div className="space-y-2">
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-ink-muted">
           Choice: <span className="font-semibold">{answer.choice}</span>
         </p>
-        <p className="text-xs text-slate-500">Confidence: {formatPercent(answer.confidence, 1)}</p>
+        <p className="text-xs text-ink-subtle">Confidence: {formatPercent(answer.confidence, 1)}</p>
         <ProbabilitiesTable probabilities={answer.probabilities} />
       </div>
     );
@@ -29,10 +29,10 @@ export function AnswerView({ answer }: { answer: JevAnswer }) {
   }
   return (
     <div className="space-y-2">
-      <p className="text-sm text-slate-700">
+      <p className="text-sm text-ink-muted">
         Score: <span className="font-semibold">{answer.score.toFixed(2)}</span>
       </p>
-      <p className="text-xs text-slate-500">Confidence: {formatPercent(answer.confidence, 1)}</p>
+      <p className="text-xs text-ink-subtle">Confidence: {formatPercent(answer.confidence, 1)}</p>
       <ProbabilitiesTable probabilities={answer.probabilities} legend={legend} />
     </div>
   );

@@ -1,11 +1,96 @@
 @import 'tailwindcss';
 
+/*
+ * Centurion design tokens.
+ *
+ * The palette follows the reference dashboard: a warm neutral canvas with white
+ * surfaces, a single brand blue for primary actions, and red/green/amber for
+ * failure, healthy and attention states. Components consume the semantic names
+ * (surface/line/ink, brand, success/danger/warning/info) so a palette change is
+ * a one-file edit.
+ */
 @theme {
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    'Segoe UI', ui-sans-serif, system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --font-mono:
+    ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Brand (Fluent blue) — primary actions, links, active navigation. */
+  --color-brand-50: #eff6fc;
+  --color-brand-100: #deecf9;
+  --color-brand-200: #c7e0f4;
+  --color-brand-300: #71afe5;
+  --color-brand-400: #2b88d8;
+  --color-brand-500: #0078d4;
+  --color-brand-600: #106ebe;
+  --color-brand-700: #005a9e;
+  --color-brand-800: #004578;
+  --color-brand-900: #003352;
+
+  /* Neutrals — canvas, surfaces, borders and text. */
+  --color-canvas: #f3f2f1;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #faf9f8;
+  --color-surface-muted: #f0efee;
+  --color-line: #e0dddb;
+  --color-line-strong: #c8c6c4;
+  --color-ink: #1b1a19;
+  --color-ink-muted: #484644;
+  --color-ink-subtle: #797775;
+
+  /* Semantic status scales. */
+  --color-success-50: #f1faf1;
+  --color-success-100: #dff6dd;
+  --color-success-200: #9fd89f;
+  --color-success-300: #6cc06c;
+  --color-success-500: #107c10;
+  --color-success-600: #0e700e;
+  --color-success-700: #0b5a0b;
+  --color-success-800: #094509;
+  --color-success-900: #063306;
+
+  --color-danger-50: #fdf3f4;
+  --color-danger-100: #fde7e9;
+  --color-danger-200: #f1bbbc;
+  --color-danger-300: #e58b8e;
+  --color-danger-400: #d97074;
+  --color-danger-500: #d13438;
+  --color-danger-600: #c50f1f;
+  --color-danger-700: #a4262c;
+  --color-danger-800: #7a1a1f;
+  --color-danger-900: #4d1215;
+
+  --color-warning-50: #fff9f5;
+  --color-warning-100: #fdf3e7;
+  --color-warning-200: #f5d9a8;
+  --color-warning-300: #eebb5c;
+  --color-warning-500: #bc4b09;
+  --color-warning-600: #a33d07;
+  --color-warning-700: #8a3707;
+  --color-warning-800: #6b2a05;
+  --color-warning-900: #4a1d04;
+
+  --color-info-50: #f4f9fd;
+  --color-info-100: #e5f1fb;
+  --color-info-200: #b3d7f2;
+  --color-info-500: #0078d4;
+  --color-info-600: #106ebe;
+  --color-info-700: #005a9e;
+  --color-info-800: #004578;
+  --color-info-900: #003352;
+
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 1px 3px 0 rgb(0 0 0 / 0.06);
+  --shadow-raised: 0 4px 12px -2px rgb(0 0 0 / 0.1), 0 2px 6px -2px rgb(0 0 0 / 0.06);
+  --shadow-pop: 0 18px 48px -12px rgb(0 0 0 / 0.3);
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
   html,
   body,
   #root {
@@ -13,6 +98,48 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-canvas text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-200);
+    color: var(--color-ink);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--color-line-strong);
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

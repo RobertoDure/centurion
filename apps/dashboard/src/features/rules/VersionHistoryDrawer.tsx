@@ -22,15 +22,10 @@ export function VersionHistoryDrawer({ rule, onClose }: VersionHistoryDrawerProp
   const versions = useRuleVersions(rule?.id);
 
   return (
-    <Drawer
-      open={rule !== null}
-      onClose={onClose}
-      title="Version history"
-      description={rule?.name}
-    >
-      {versions.isLoading && <p className="text-sm text-slate-500">Loading versions…</p>}
+    <Drawer open={rule !== null} onClose={onClose} title="Version history" description={rule?.name}>
+      {versions.isLoading && <p className="text-sm text-ink-subtle">Loading versions…</p>}
       {versions.isError && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger-600">
           Could not load version history.
         </p>
       )}

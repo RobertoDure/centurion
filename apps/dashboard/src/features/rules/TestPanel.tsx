@@ -83,25 +83,25 @@ export function TestPanel({ question, condition, uncertainPolicy }: TestPanelPro
         <Button onClick={() => void run()} loading={testRule.isPending}>
           Run test
         </Button>
-        <span className="text-xs text-slate-500">Dry run against POST /api/v1/rules/test</span>
+        <span className="text-xs text-ink-subtle">Dry run against POST /api/v1/rules/test</span>
       </div>
       {error !== null && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger-600">
           {error}
         </p>
       )}
       {result !== null && (
         <div
           data-testid="rule-test-result"
-          className="space-y-3 rounded-lg border border-slate-200 bg-white p-3"
+          className="space-y-3 rounded-lg border border-line bg-white p-3"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-medium text-slate-700">Verdict</span>
+            <span className="text-sm font-medium text-ink-muted">Verdict</span>
             <Badge variant={VERDICT_VARIANTS[result.verdict]}>{result.verdict}</Badge>
-            <span className="text-xs text-slate-500">model {result.model}</span>
+            <span className="text-xs text-ink-subtle">model {result.model}</span>
           </div>
           <AnswerView answer={result.answer} />
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-subtle">
             Tokens: {result.usage.inputTokens} in / {result.usage.outputTokens} out
           </p>
         </div>

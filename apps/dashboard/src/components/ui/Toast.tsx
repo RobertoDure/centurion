@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState } fro
 import type { ReactNode } from 'react';
 
 import { cn } from '../../lib/cn';
+import { Icon } from './Icon';
+import type { IconName } from './Icon';
 
 export type ToastVariant = 'success' | 'error' | 'info';
 
@@ -24,10 +26,22 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
-const VARIANTS: Record<ToastVariant, string> = {
-  success: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-  error: 'border-red-200 bg-red-50 text-red-900',
-  info: 'border-slate-200 bg-white text-slate-900',
+const VARIANTS: Record<ToastVariant, { panel: string; icon: IconName; iconClass: string }> = {
+  success: {
+    panel: 'border-success-200 bg-success-50 text-success-900',
+    icon: 'check',
+    iconClass: 'bg-success-100 text-success-700',
+  },
+  error: {
+    panel: 'border-danger-200 bg-danger-50 text-danger-900',
+    icon: 'alertCircle',
+    iconClass: 'bg-danger-100 text-danger-700',
+  },
+  info: {
+    panel: 'border-line bg-surface text-ink',
+    icon: 'info',
+    iconClass: 'bg-info-50 text-info-700',
+  },
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -59,21 +73,34 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         aria-atomic="false"
         className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-80 flex-col gap-2"
       >
-        {messages.map((message) => (
-          <div
-            key={message.id}
-            role="status"
-            className={cn(
-              'pointer-events-auto rounded-lg border px-4 py-3 shadow-lg',
-              VARIANTS[message.variant],
-            )}
-          >
-            <p className="text-sm font-semibold">{message.title}</p>
-            {message.description !== undefined && (
-              <p className="mt-0.5 text-xs opacity-80">{message.description}</p>
-            )}
-          </div>
-        ))}
+        {messages.map((message) => {
+          const style = VARIANTS[message.variant];
+          return (
+            <div
+              key={message.id}
+              role="status"
+              className={cn(
+                'pointer-events-auto flex items-start gap-3 rounded-card border px-4 py-3 shadow-raised',
+                style.panel,
+              )}
+            >
+              <span
+                className={cn(
+                  'grid h-6 w-6 shrink-0 place-items-center rounded-full',
+                  style.iconClass,
+                )}
+              >
+                <Icon name={style.icon} className="h-3.5 w-3.5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">{message.title}</p>
+                {message.description !== undefined && (
+                  <p className="mt-0.5 text-xs opacity-80">{message.description}</p>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );

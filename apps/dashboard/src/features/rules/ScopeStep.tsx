@@ -27,7 +27,7 @@ export function ScopeStep({ value, onChange }: ScopeStepProps) {
         placeholder="checkout-service, support-bot"
       />
       <fieldset>
-        <legend className="text-sm font-medium text-slate-700">Levels</legend>
+        <legend className="text-sm font-medium text-ink-muted">Levels</legend>
         <div className="mt-2 flex flex-wrap gap-3">
           {logLevelSchema.options.map((level) => (
             <Checkbox
@@ -44,7 +44,7 @@ export function ScopeStep({ value, onChange }: ScopeStepProps) {
             />
           ))}
         </div>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-ink-subtle">
           Selecting no level matches every level, including logs without one.
         </p>
       </fieldset>

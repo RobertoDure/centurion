@@ -5,6 +5,7 @@ import { Controller, useForm } from 'react-hook-form';
 import type { Resolver } from 'react-hook-form';
 
 import { errorMessage } from '../../api/client';
+import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Checkbox } from '../../components/ui/Checkbox';
@@ -67,10 +68,14 @@ export function ActionForm({ initialAction, actionId, onSaved, onCancel }: Actio
   const handleTypeChange = (nextType: ActionFormValues['type']) => {
     if (form.getValues('type') === nextType) return;
     form.setValue('type', nextType, { shouldDirty: true, shouldValidate: true });
-    form.setValue('config', nextType === 'webhook' ? defaultWebhookConfig() : defaultKafkaConfig(), {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
+    form.setValue(
+      'config',
+      nextType === 'webhook' ? defaultWebhookConfig() : defaultKafkaConfig(),
+      {
+        shouldDirty: true,
+        shouldValidate: true,
+      },
+    );
   };
 
   const onSubmit = form.handleSubmit(async (content) => {
@@ -101,18 +106,13 @@ export function ActionForm({ initialAction, actionId, onSaved, onCancel }: Actio
   return (
     <form className="space-y-4" onSubmit={onSubmit} noValidate>
       {errorMessages.length > 0 && (
-        <div
-          role="alert"
-          data-testid="action-form-errors"
-          className="rounded-lg border border-red-200 bg-red-50 p-3"
-        >
-          <p className="text-sm font-semibold text-red-900">This action cannot be saved yet:</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-red-800">
+        <Alert tone="danger" testId="action-form-errors" title="This action cannot be saved yet:">
+          <ul className="list-disc space-y-1 pl-5 text-xs">
             {errorMessages.map((message) => (
               <li key={message}>{message}</li>
             ))}
           </ul>
-        </div>
+        </Alert>
       )}
 
       <Input
@@ -169,7 +169,9 @@ export function ActionForm({ initialAction, actionId, onSaved, onCancel }: Actio
             label="Headers (optional, one Key: value per line)"
             rows={3}
             value={headersToText(webhook.headers)}
-            onChange={(event) => updateConfig({ ...webhook, headers: textToHeaders(event.target.value) })}
+            onChange={(event) =>
+              updateConfig({ ...webhook, headers: textToHeaders(event.target.value) })
+            }
           />
           <div className="space-y-1">
             <Input
@@ -191,7 +193,7 @@ export function ActionForm({ initialAction, actionId, onSaved, onCancel }: Actio
             />
             <div className="flex items-center gap-2">
               {initialAction?.hasSecret === true && <Badge variant="success">configured</Badge>}
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-ink-subtle">
                 Write-only: the API never returns the secret.
               </span>
             </div>

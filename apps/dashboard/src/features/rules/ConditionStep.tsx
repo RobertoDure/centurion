@@ -49,7 +49,7 @@ export function ConditionStep({ question, value, onChange }: ConditionStepProps)
 
 function ConditionMismatch() {
   return (
-    <p role="alert" className="text-sm text-red-600">
+    <p role="alert" className="text-sm text-danger-600">
       The condition type no longer matches the question type. Change the question type to reset it.
     </p>
   );
@@ -81,7 +81,7 @@ function NoulConditionFields({
         value={condition.threshold}
         onChange={(event) => onChange({ ...condition, threshold: Number(event.target.value) })}
       />
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-ink-subtle">
         Noul has no confidence value, so there is no minimum confidence here.
         {question.instructions !== ''
           ? ' Thresholds tuned for Choice or Score do not transfer to Noul.'
@@ -113,7 +113,9 @@ function ChoiceConditionFields({
   return (
     <div className="space-y-3">
       <fieldset>
-        <legend className="text-sm font-medium text-slate-700">Trigger when the answer is one of</legend>
+        <legend className="text-sm font-medium text-ink-muted">
+          Trigger when the answer is one of
+        </legend>
         <div className="mt-2 space-y-1">
           {options.map((option) => (
             <Checkbox

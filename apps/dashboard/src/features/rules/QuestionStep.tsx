@@ -50,8 +50,8 @@ export function QuestionStep({ value, onChange }: QuestionStepProps) {
             className={cn(
               'inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-medium',
               value.type === option.value
-                ? 'border-slate-900 bg-slate-900 text-white'
-                : 'border-slate-300 bg-white text-slate-700',
+                ? 'border-brand-600 bg-brand-600 text-white'
+                : 'border-line-strong bg-white text-ink-muted',
             )}
           >
             <input
@@ -113,9 +113,9 @@ function ChoiceBuilder({
   const entries = Object.entries(question.criteria);
   return (
     <div className="space-y-3">
-      <p className="text-xs text-slate-500">
-        {entries.length} of {CHOICE_MAX_OPTIONS} options (minimum {CHOICE_MIN_OPTIONS}). Option names are
-        the answers the model chooses from.
+      <p className="text-xs text-ink-subtle">
+        {entries.length} of {CHOICE_MAX_OPTIONS} options (minimum {CHOICE_MIN_OPTIONS}). Option
+        names are the answers the model chooses from.
       </p>
       {entries.map(([key, description], index) => (
         <div key={index} className="flex items-end gap-2">
@@ -165,13 +165,13 @@ function ScoreBuilder({
 }) {
   return (
     <div className="space-y-3">
-      <p className="text-xs text-slate-500">
-        {question.criteria.length} levels ({SCORE_MIN_LEVELS}-{SCORE_MAX_LEVELS}), ordered low to high.
-        Only threshold on the score; do not read it as a magnitude.
+      <p className="text-xs text-ink-subtle">
+        {question.criteria.length} levels ({SCORE_MIN_LEVELS}-{SCORE_MAX_LEVELS}), ordered low to
+        high. Only threshold on the score; do not read it as a magnitude.
       </p>
       {question.criteria.map((level, index) => (
         <div key={index} className="flex items-end gap-2">
-          <span className="w-5 pb-2 text-right text-xs text-slate-500">{index}</span>
+          <span className="w-5 pb-2 text-right text-xs text-ink-subtle">{index}</span>
           <Input
             label={`Level ${index}`}
             className="flex-1"

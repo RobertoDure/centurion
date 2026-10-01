@@ -5,30 +5,47 @@ import { cn } from '../../lib/cn';
 export type BadgeVariant = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
 const VARIANTS: Record<BadgeVariant, string> = {
-  neutral: 'bg-slate-100 text-slate-700 ring-slate-200',
-  success: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  warning: 'bg-amber-50 text-amber-800 ring-amber-200',
-  danger: 'bg-red-50 text-red-700 ring-red-200',
-  info: 'bg-sky-50 text-sky-700 ring-sky-200',
+  neutral: 'bg-surface-muted text-ink-muted ring-line',
+  success: 'bg-success-50 text-success-700 ring-success-200',
+  warning: 'bg-warning-50 text-warning-700 ring-warning-200',
+  danger: 'bg-danger-50 text-danger-700 ring-danger-200',
+  info: 'bg-info-50 text-info-700 ring-info-200',
+};
+
+const DOT_VARIANTS: Record<BadgeVariant, string> = {
+  neutral: 'bg-ink-subtle',
+  success: 'bg-success-500',
+  warning: 'bg-warning-500',
+  danger: 'bg-danger-600',
+  info: 'bg-info-600',
 };
 
 export interface BadgeProps {
   variant?: BadgeVariant;
   title?: string;
+  /** Renders a leading status dot for scannable state. */
+  dot?: boolean;
   children: ReactNode;
   className?: string;
 }
 
-export function Badge({ variant = 'neutral', title, children, className }: BadgeProps) {
+export function Badge({
+  variant = 'neutral',
+  title,
+  dot = false,
+  children,
+  className,
+}: BadgeProps) {
   return (
     <span
       title={title}
       className={cn(
-        'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset',
+        'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset',
         VARIANTS[variant],
         className,
       )}
     >
+      {dot && <span className={cn('h-1.5 w-1.5 rounded-full', DOT_VARIANTS[variant])} />}
       {children}
     </span>
   );

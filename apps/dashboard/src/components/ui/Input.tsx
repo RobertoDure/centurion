@@ -15,9 +15,9 @@ export function Input({ label, error, hint, id, className, ref, ...rest }: Input
   const describedBy =
     error !== undefined ? `${inputId}-error` : hint !== undefined ? `${inputId}-hint` : undefined;
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       {label !== undefined && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={inputId} className="block text-sm font-medium text-ink">
           {label}
         </label>
       )}
@@ -27,19 +27,21 @@ export function Input({ label, error, hint, id, className, ref, ...rest }: Input
         aria-invalid={error !== undefined || undefined}
         aria-describedby={describedBy}
         className={cn(
-          'block w-full rounded-md border-0 px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-slate-900 disabled:bg-slate-100',
-          error !== undefined && 'ring-red-500 focus:ring-red-500',
+          'block w-full rounded-md border-0 bg-surface px-3 py-2 text-sm text-ink shadow-sm ring-1 ring-inset ring-line-strong transition',
+          'placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-600',
+          'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-subtle',
+          error !== undefined && 'ring-danger-500 focus:ring-danger-600',
           className,
         )}
         {...rest}
       />
       {hint !== undefined && (
-        <p id={`${inputId}-hint`} className="text-xs text-slate-500">
+        <p id={`${inputId}-hint`} className="text-xs text-ink-subtle">
           {hint}
         </p>
       )}
       {error !== undefined && (
-        <p id={`${inputId}-error`} role="alert" className="text-xs text-red-600">
+        <p id={`${inputId}-error`} role="alert" className="text-xs text-danger-700">
           {error}
         </p>
       )}

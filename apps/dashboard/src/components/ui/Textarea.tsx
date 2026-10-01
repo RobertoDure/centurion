@@ -22,9 +22,9 @@ export function Textarea({
   const generatedId = useId();
   const inputId = id ?? generatedId;
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       {label !== undefined && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={inputId} className="block text-sm font-medium text-ink">
           {label}
         </label>
       )}
@@ -34,15 +34,17 @@ export function Textarea({
         rows={rows}
         aria-invalid={error !== undefined || undefined}
         className={cn(
-          'block w-full rounded-md border-0 px-3 py-2 font-mono text-xs text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-slate-900',
-          error !== undefined && 'ring-red-500 focus:ring-red-500',
+          'block w-full rounded-md border-0 bg-surface px-3 py-2 font-mono text-xs text-ink shadow-sm ring-1 ring-inset ring-line-strong transition',
+          'placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-600',
+          'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-subtle',
+          error !== undefined && 'ring-danger-500 focus:ring-danger-600',
           className,
         )}
         {...rest}
       />
-      {hint !== undefined && <p className="text-xs text-slate-500">{hint}</p>}
+      {hint !== undefined && <p className="text-xs text-ink-subtle">{hint}</p>}
       {error !== undefined && (
-        <p role="alert" className="text-xs text-red-600">
+        <p role="alert" className="text-xs text-danger-700">
           {error}
         </p>
       )}

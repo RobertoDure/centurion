@@ -8,8 +8,11 @@ import { useNavigate } from 'react-router-dom';
 
 import { isValidAction } from '../../api/actions';
 import { errorMessage } from '../../api/client';
+import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
+import { Card, CardBody, CardFooter, CardHeader } from '../../components/ui/Card';
 import { Checkbox } from '../../components/ui/Checkbox';
+import { Icon } from '../../components/ui/Icon';
 import { Input } from '../../components/ui/Input';
 import { Textarea } from '../../components/ui/Textarea';
 import { useToast } from '../../components/ui/Toast';
@@ -32,7 +35,13 @@ export interface RuleEditorFormProps {
   onSaved?: (rule: RuleDto) => void;
 }
 
-const STEPS = ['Scope', 'Question', 'Condition', 'Actions', 'Test'] as const;
+const STEPS = [
+  { label: 'Scope', description: 'Which sources and levels this rule evaluates.' },
+  { label: 'Question', description: 'The single judgment Jev should make.' },
+  { label: 'Condition', description: 'The threshold or options that trigger the rule.' },
+  { label: 'Actions', description: 'What runs when the rule triggers.' },
+  { label: 'Test', description: 'Dry-run the rule against a sample log before saving.' },
+] as const;
 
 /**
  * The shared schema validates the form, but zod types the recursive Description
@@ -99,137 +108,161 @@ export function RuleEditorForm({ initialValues, ruleId, onSaved }: RuleEditorFor
 
   const isSaving = createRule.isPending || updateRule.isPending;
   const errors = form.formState.errors;
+  const current = STEPS[step] ?? STEPS[0];
 
   return (
     <form className="space-y-5" onSubmit={onSubmit} noValidate>
       {errorMessages.length > 0 && (
-        <div
-          role="alert"
-          data-testid="rule-form-errors"
-          className="rounded-lg border border-red-200 bg-red-50 p-3"
-        >
-          <p className="text-sm font-semibold text-red-900">This rule cannot be saved yet:</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-red-800">
+        <Alert tone="danger" testId="rule-form-errors" title="This rule cannot be saved yet:">
+          <ul className="list-disc space-y-1 pl-5 text-xs">
             {errorMessages.map((message) => (
               <li key={message}>{message}</li>
             ))}
           </ul>
-        </div>
+        </Alert>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Input
-          label="Name"
-          placeholder="Payment failure needs follow-up"
-          {...form.register('name')}
-          error={errors.name?.message}
+      <Card>
+        <CardHeader
+          icon="rules"
+          title="Rule details"
+          description="A human-readable name and whether the rule is active."
         />
-        <div className="flex items-end pb-1">
-          <Controller
-            control={form.control}
-            name="enabled"
-            render={({ field }) => (
-              <Checkbox
-                label="Enabled"
-                checked={field.value}
-                onChange={(event) => field.onChange(event.target.checked)}
+        <CardBody className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Input
+              label="Name"
+              placeholder="Payment failure needs follow-up"
+              {...form.register('name')}
+              error={errors.name?.message}
+            />
+            <div className="flex items-end pb-1">
+              <Controller
+                control={form.control}
+                name="enabled"
+                render={({ field }) => (
+                  <Checkbox
+                    label="Enabled"
+                    checked={field.value}
+                    onChange={(event) => field.onChange(event.target.checked)}
+                  />
+                )}
               />
-            )}
-          />
-        </div>
-      </div>
-      <Textarea label="Description (optional)" rows={2} {...form.register('description')} />
+            </div>
+          </div>
+          <Textarea label="Description (optional)" rows={2} {...form.register('description')} />
+        </CardBody>
+      </Card>
 
       <nav aria-label="Form steps" className="flex flex-wrap gap-2">
-        {STEPS.map((label, index) => (
-          <button
-            key={label}
-            type="button"
-            onClick={() => setStep(index)}
-            aria-current={step === index ? 'step' : undefined}
-            className={cn(
-              'rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset',
-              step === index
-                ? 'bg-slate-900 text-white ring-slate-900'
-                : 'bg-white text-slate-600 ring-slate-300 hover:bg-slate-100',
-            )}
-          >
-            {index + 1}. {label}
-          </button>
-        ))}
+        {STEPS.map((entry, index) => {
+          const isActive = step === index;
+          const isDone = index < step;
+          return (
+            <button
+              key={entry.label}
+              type="button"
+              onClick={() => setStep(index)}
+              aria-current={isActive ? 'step' : undefined}
+              className={cn(
+                'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset transition-colors',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2',
+                isActive
+                  ? 'bg-brand-600 text-white ring-brand-600'
+                  : isDone
+                    ? 'bg-success-50 text-success-700 ring-success-200 hover:bg-success-100'
+                    : 'bg-surface text-ink-muted ring-line-strong hover:bg-surface-muted',
+              )}
+            >
+              {isDone && <Icon name="check" className="h-3.5 w-3.5" />}
+              {index + 1}. {entry.label}
+            </button>
+          );
+        })}
       </nav>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-4">
-        {step === 0 && (
-          <ScopeStep
-            value={scope ?? {}}
-            onChange={(next) => form.setValue('scope', next, { shouldDirty: true, shouldValidate: true })}
-          />
-        )}
-        {step === 1 && (
-          <div className="space-y-4">
-            <RuleAuthoringGuidance />
-            <QuestionStep value={question} onChange={handleQuestionChange} />
-          </div>
-        )}
-        {step === 2 && (
-          <ConditionStep
-            question={question}
-            value={condition}
-            onChange={(next) =>
-              form.setValue('condition', next, { shouldDirty: true, shouldValidate: true })
-            }
-          />
-        )}
-        {step === 3 && (
-          <ActionsStep
-            actionIds={actionIds ?? []}
-            onChange={(next) =>
-              form.setValue('actionIds', next, { shouldDirty: true, shouldValidate: true })
-            }
-            actions={(actionsQuery.data?.items ?? []).filter(isValidAction)}
-            uncertainPolicy={uncertainPolicy ?? 'ignore'}
-            onUncertainPolicyChange={(next) =>
-              form.setValue('uncertainPolicy', next, { shouldDirty: true, shouldValidate: true })
-            }
-          />
-        )}
-        {step === 4 && (
-          <div className="space-y-3">
-            <TestPanel
-              question={question}
-              condition={condition}
-              uncertainPolicy={uncertainPolicy ?? 'ignore'}
+      <Card>
+        <CardHeader
+          title={`Step ${step + 1} of ${STEPS.length} · ${current.label}`}
+          description={current.description}
+        />
+        <CardBody>
+          {step === 0 && (
+            <ScopeStep
+              value={scope ?? {}}
+              onChange={(next) =>
+                form.setValue('scope', next, { shouldDirty: true, shouldValidate: true })
+              }
             />
-            <p className="text-xs text-slate-500">
-              Saving validates the whole rule against the shared contracts schema.
-            </p>
-          </div>
-        )}
-      </section>
-
-      <div className="flex items-center justify-between">
-        <Button
-          variant="secondary"
-          onClick={() => setStep((current) => Math.max(0, current - 1))}
-          disabled={step === 0}
-        >
-          Back
-        </Button>
-        <div className="flex gap-2">
-          {step < STEPS.length - 1 && (
-            <Button
-              variant="secondary"
-              onClick={() => setStep((current) => Math.min(STEPS.length - 1, current + 1))}
-            >
-              Next
-            </Button>
           )}
-          <Button type="submit" loading={isSaving}>
-            Save rule
+          {step === 1 && (
+            <div className="space-y-4">
+              <RuleAuthoringGuidance />
+              <QuestionStep value={question} onChange={handleQuestionChange} />
+            </div>
+          )}
+          {step === 2 && (
+            <ConditionStep
+              question={question}
+              value={condition}
+              onChange={(next) =>
+                form.setValue('condition', next, { shouldDirty: true, shouldValidate: true })
+              }
+            />
+          )}
+          {step === 3 && (
+            <ActionsStep
+              actionIds={actionIds ?? []}
+              onChange={(next) =>
+                form.setValue('actionIds', next, { shouldDirty: true, shouldValidate: true })
+              }
+              actions={(actionsQuery.data?.items ?? []).filter(isValidAction)}
+              uncertainPolicy={uncertainPolicy ?? 'ignore'}
+              onUncertainPolicyChange={(next) =>
+                form.setValue('uncertainPolicy', next, { shouldDirty: true, shouldValidate: true })
+              }
+            />
+          )}
+          {step === 4 && (
+            <div className="space-y-3">
+              <TestPanel
+                question={question}
+                condition={condition}
+                uncertainPolicy={uncertainPolicy ?? 'ignore'}
+              />
+              <p className="text-xs text-ink-subtle">
+                Saving validates the whole rule against the shared contracts schema.
+              </p>
+            </div>
+          )}
+        </CardBody>
+        <CardFooter>
+          <Button
+            variant="secondary"
+            onClick={() => setStep((currentStep) => Math.max(0, currentStep - 1))}
+            disabled={step === 0}
+          >
+            <Icon name="arrowLeft" className="h-4 w-4" />
+            Back
           </Button>
-        </div>
-      </div>
+          <div className="flex items-center gap-2">
+            {step < STEPS.length - 1 && (
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  setStep((currentStep) => Math.min(STEPS.length - 1, currentStep + 1))
+                }
+              >
+                Next
+                <Icon name="chevronRight" className="h-4 w-4" />
+              </Button>
+            )}
+            <Button type="submit" loading={isSaving}>
+              Save rule
+            </Button>
+          </div>
+        </CardFooter>
+      </Card>
     </form>
   );
 }

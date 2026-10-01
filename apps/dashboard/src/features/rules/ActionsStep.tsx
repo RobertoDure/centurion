@@ -27,9 +27,11 @@ export function ActionsStep({
   return (
     <div className="space-y-4">
       <fieldset>
-        <legend className="text-sm font-medium text-slate-700">Actions to run when the rule triggers</legend>
+        <legend className="text-sm font-medium text-ink-muted">
+          Actions to run when the rule triggers
+        </legend>
         {actions.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500">No actions defined yet.</p>
+          <p className="mt-2 text-sm text-ink-subtle">No actions defined yet.</p>
         ) : (
           <div className="mt-2 space-y-2">
             {actions.map((action) => (
@@ -59,7 +61,7 @@ export function ActionsStep({
         options={POLICY_OPTIONS}
       />
       {actionIds.length > 0 && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-ink-subtle">
           {actionIds.length} action(s) selected <Badge variant="info">runs on TRIGGERED only</Badge>
         </p>
       )}

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
+import { cn } from '../lib/cn';
+
 export interface VirtualListProps<T> {
   items: readonly T[];
   rowHeight: number;
@@ -10,6 +12,7 @@ export interface VirtualListProps<T> {
   renderRow: (item: T, index: number) => ReactNode;
   emptyMessage?: string;
   ariaLabel?: string;
+  className?: string;
 }
 
 /**
@@ -26,6 +29,7 @@ export function VirtualList<T>({
   renderRow,
   emptyMessage = 'Waiting for events…',
   ariaLabel,
+  className,
 }: VirtualListProps<T>) {
   const [scrollTop, setScrollTop] = useState(0);
 
@@ -34,7 +38,10 @@ export function VirtualList<T>({
       <div
         data-testid="virtual-list"
         aria-label={ariaLabel}
-        className="flex items-center justify-center rounded-lg border border-slate-200 bg-white text-sm text-slate-400"
+        className={cn(
+          'flex items-center justify-center rounded-lg border border-line bg-surface text-sm text-ink-subtle',
+          className,
+        )}
         style={{ height }}
       >
         {emptyMessage}
@@ -52,7 +59,7 @@ export function VirtualList<T>({
       data-testid="virtual-list"
       role="list"
       aria-label={ariaLabel}
-      className="overflow-y-auto rounded-lg border border-slate-200 bg-white"
+      className={cn('overflow-y-auto rounded-lg border border-line bg-surface', className)}
       style={{ height }}
       onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
     >
@@ -63,7 +70,7 @@ export function VirtualList<T>({
             <div
               key={getKey(item, index)}
               role="listitem"
-              className="absolute left-0 right-0 flex items-center gap-3 border-b border-slate-100 px-3"
+              className="absolute left-0 right-0 flex items-center gap-3 border-b border-line px-3 transition-colors hover:bg-surface-subtle"
               style={{ top: index * rowHeight, height: rowHeight }}
             >
               {renderRow(item, index)}

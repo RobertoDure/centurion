@@ -1,8 +1,11 @@
 import type { ConsumerStatus } from '@centurion/contracts';
-import type { ReactNode } from 'react';
 
+import { Alert } from '../components/ui/Alert';
 import { Badge } from '../components/ui/Badge';
 import type { BadgeVariant } from '../components/ui/Badge';
+import { Card, CardBody, CardHeader, StatCard } from '../components/ui/Card';
+import { Icon } from '../components/ui/Icon';
+import { PageHeader } from '../components/ui/PageHeader';
 import { useLiveEvents } from '../hooks/useLiveEvents';
 import { useSystemStatus } from '../hooks/useSystemStatus';
 import { formatDateTime, formatPercent } from '../lib/format';
@@ -23,130 +26,142 @@ export function SystemStatusPage() {
   const authProblem = jevAuth !== undefined && !jevAuth.ok;
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-900">System status</h1>
-        <p className="text-sm text-slate-500">
-          Consumer status from the SSE stream, plus /ready and /metrics polling.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="System status"
+        description="Consumer status from the SSE stream, plus /ready and /metrics polling."
+      />
 
       {authProblem && (
-        <div
-          role="alert"
-          data-testid="auth-problem"
-          className="rounded-lg border border-red-300 bg-red-50 p-4"
-        >
-          <p className="text-sm font-semibold text-red-900">Jev authentication problem</p>
-          <p className="text-sm text-red-800">
-            {jevAuth?.detail ?? 'The API key is missing or was rejected.'}
-          </p>
-        </div>
+        <Alert tone="danger" testId="auth-problem" title="Jev authentication problem">
+          {jevAuth?.detail ?? 'The API key is missing or was rejected.'}
+        </Alert>
       )}
 
       {status.ready?.status === 'not_ready' && (
-        <div
-          role="alert"
-          data-testid="not-ready"
-          className="rounded-lg border border-amber-300 bg-amber-50 p-4"
-        >
-          <p className="text-sm font-semibold text-amber-900">The API reports not_ready</p>
-        </div>
+        <Alert tone="warning" testId="not-ready" title="The API reports not_ready">
+          One or more readiness checks are failing. See the list below.
+        </Alert>
       )}
 
       {status.healthError !== undefined && (
-        <p role="alert" className="text-sm text-red-600">
-          Health check failed: {status.healthError}
-        </p>
+        <Alert tone="danger" title="Health check failed">
+          {status.healthError}
+        </Alert>
       )}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Consumer status">
+        <StatCard
+          label="Consumer status"
+          icon="server"
+          tone={consumerStatus?.status === 'error' ? 'danger' : 'brand'}
+        >
           {consumerStatus !== null ? (
             <div className="flex flex-wrap items-center gap-2" data-testid="consumer-status">
-              <Badge variant={STATUS_VARIANTS[consumerStatus.status]}>{consumerStatus.status}</Badge>
-              <span className="text-xs text-slate-500">{formatDateTime(consumerStatus.at)}</span>
+              <Badge variant={STATUS_VARIANTS[consumerStatus.status]} dot>
+                {consumerStatus.status}
+              </Badge>
+              <span className="text-xs text-ink-subtle">{formatDateTime(consumerStatus.at)}</span>
             </div>
           ) : (
-            <span className="text-sm text-slate-500">
+            <span className="text-sm text-ink-subtle">
               {connected ? 'waiting for an event…' : 'not connected'}
             </span>
           )}
           {consumerStatus?.detail !== undefined && (
-            <p className="mt-1 text-xs text-slate-500">{consumerStatus.detail}</p>
+            <p className="mt-1.5 text-xs text-ink-subtle">{consumerStatus.detail}</p>
           )}
-        </Stat>
+        </StatCard>
 
-        <Stat label="Consumer lag">
-          <span data-testid="consumer-lag" className="text-2xl font-semibold tabular-nums">
+        <StatCard
+          label="Consumer lag"
+          icon="activity"
+          tone={lag !== undefined && lag > 0 ? 'warning' : 'success'}
+        >
+          <span data-testid="consumer-lag" className="text-2xl font-semibold tabular-nums text-ink">
             {lag ?? '—'}
           </span>
-        </Stat>
+          <p className="mt-0.5 text-xs text-ink-subtle">messages behind</p>
+        </StatCard>
 
-        <Stat label="Jev error rate">
-          <span data-testid="jev-error-rate" className="text-2xl font-semibold tabular-nums">
+        <StatCard
+          label="Jev error rate"
+          icon="alertTriangle"
+          tone={(status.jevErrorRate ?? 0) > 0 ? 'danger' : 'success'}
+        >
+          <span
+            data-testid="jev-error-rate"
+            className="text-2xl font-semibold tabular-nums text-ink"
+          >
             {status.jevErrorRate === undefined ? '—' : formatPercent(status.jevErrorRate, 2)}
           </span>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-ink-subtle">
             {status.jevThrottled} throttled / {status.jevRequests} requests
           </p>
-        </Stat>
+        </StatCard>
 
-        <Stat label="DLQ messages">
-          <span data-testid="dlq-total" className="text-2xl font-semibold tabular-nums">
+        <StatCard
+          label="DLQ messages"
+          icon="database"
+          tone={status.dlqTotal > 0 ? 'warning' : 'success'}
+        >
+          <span data-testid="dlq-total" className="text-2xl font-semibold tabular-nums text-ink">
             {status.dlqTotal}
           </span>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-ink-subtle">
             {status.uncertainIgnored} uncertain ignored
           </p>
-        </Stat>
+        </StatCard>
       </div>
 
       {status.metricsError !== undefined && (
-        <p role="alert" className="text-sm text-red-600">
-          Metrics unavailable: {status.metricsError}
-        </p>
+        <Alert tone="warning" title="Metrics unavailable">
+          {status.metricsError}
+        </Alert>
       )}
       {status.readyError !== undefined && (
-        <p role="alert" className="text-sm text-red-600">
-          Readiness unavailable: {status.readyError}
-        </p>
+        <Alert tone="warning" title="Readiness unavailable">
+          {status.readyError}
+        </Alert>
       )}
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold text-slate-700">Readiness checks</h2>
-        {status.ready === undefined ? (
-          <p className="text-sm text-slate-500">Loading…</p>
-        ) : (
-          <ul className="space-y-2">
-            {status.ready.checks.map((check) => (
-              <li
-                key={check.name}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2"
-              >
-                <span className="text-sm text-slate-700">{check.name}</span>
-                <span className="flex items-center gap-2">
-                  <Badge variant={check.ok ? 'success' : 'danger'}>
-                    {check.ok ? 'ok' : 'failed'}
-                  </Badge>
-                  {check.detail !== undefined && (
-                    <span className="text-xs text-slate-500">{check.detail}</span>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
-  );
-}
-
-function Stat({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <div className="mt-1">{children}</div>
+      <Card>
+        <CardHeader
+          icon="shield"
+          title="Readiness checks"
+          description="Reported by GET /api/v1/ready."
+        />
+        <CardBody>
+          {status.ready === undefined ? (
+            <p className="text-sm text-ink-subtle">Loading…</p>
+          ) : (
+            <ul className="space-y-2">
+              {status.ready.checks.map((check) => (
+                <li
+                  key={check.name}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-surface-subtle px-3 py-2"
+                >
+                  <span className="flex items-center gap-2 text-sm text-ink">
+                    <Icon
+                      name={check.ok ? 'check' : 'xCircle'}
+                      className="h-4 w-4 text-ink-subtle"
+                    />
+                    {check.name}
+                  </span>
+                  <span className="flex items-center gap-2">
+                    {check.detail !== undefined && (
+                      <span className="text-xs text-ink-subtle">{check.detail}</span>
+                    )}
+                    <Badge variant={check.ok ? 'success' : 'danger'} dot>
+                      {check.ok ? 'ok' : 'failed'}
+                    </Badge>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardBody>
+      </Card>
     </div>
   );
 }

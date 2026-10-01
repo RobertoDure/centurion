@@ -14,19 +14,23 @@ export function Checkbox({ label, description, id, className, ref, ...rest }: Ch
   return (
     <label
       htmlFor={inputId}
-      className={cn('flex items-start gap-2 text-sm text-slate-700', className)}
+      className={cn(
+        'group flex items-start gap-2.5 text-sm text-ink-muted',
+        rest.disabled === true ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
+        className,
+      )}
     >
       <input
         id={inputId}
         ref={ref}
         type="checkbox"
-        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+        className="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong text-brand-600 accent-brand-600 focus:ring-2 focus:ring-brand-600 focus:ring-offset-1 disabled:cursor-not-allowed"
         {...rest}
       />
       <span>
-        <span className="font-medium text-slate-800">{label}</span>
+        <span className="font-medium text-ink group-hover:text-ink">{label}</span>
         {description !== undefined && (
-          <span className="block text-xs text-slate-500">{description}</span>
+          <span className="block text-xs text-ink-subtle">{description}</span>
         )}
       </span>
     </label>
