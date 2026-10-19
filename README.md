@@ -231,11 +231,12 @@ entirely offline, run `pnpm infra:mock` and set `JEV_BASE_URL=http://localhost:8
 ```bash
 pnpm --filter @centurion/api db:migrate
 pnpm --filter @centurion/api dev            # API on http://localhost:3000
-pnpm --filter @centurion/dashboard dev      # dashboard on http://localhost:5173
+pnpm --filter @centurion/dashboard dev      # landing page on http://localhost:5173
 ```
 
-The dashboard calls the real API by default; MSW is opt-in for tests/dev with
-`VITE_ENABLE_MSW=true`.
+`/` is the public landing page; the dashboard itself lives at
+[localhost:5173/dashboard](http://localhost:5173/dashboard). The dashboard calls the
+real API by default; MSW is opt-in for tests/dev with `VITE_ENABLE_MSW=true`.
 
 ## Sending logs
 
@@ -471,10 +472,84 @@ lets the whole stack point at `apps/jev-mock` without code changes.
 | Package                 | Notable scripts                                                                               |
 | ----------------------- | --------------------------------------------------------------------------------------------- |
 | `@centurion/api`        | `dev`, `test`, `test:integration`, `test:e2e`, `db:generate`, `db:migrate`, `openapi`, `soak` |
-| `@centurion/dashboard`  | `dev`, `build`, `test`, `test:e2e` (Playwright)                                               |
+| `@centurion/dashboard`  | `dev`, `build`, `test`, `test:e2e` (Playwright), `brand:assets`                               |
 | `@centurion/client-lib` | `build` (ESM+CJS+types), `test`, `test:integration`, `example`                                |
 | `@centurion/contracts`  | `test:coverage`                                                                               |
 | `@centurion/jev-mock`   | `start`                                                                                       |
+
+### Landing page and routing
+
+`/` is a public landing page (`src/pages/LandingPage.tsx` with its sections in
+`src/features/landing/`). It describes the pipeline, the guarantees, the rule model
+and the API surface, then links into the app. The dashboard itself is mounted under
+`/dashboard`, so the landing page can stay public and crawlable; the pre-existing
+top-level paths (`/rules`, `/flags`, `/live`, `/actions`, `/status`) redirect to their
+`/dashboard` equivalents so old bookmarks keep working.
+
+The landing page is imported eagerly while every dashboard page is lazily loaded, so
+the entry document does not pull in the app shell or open the SSE stream until
+someone actually opens the dashboard. `LandingLayout` owns the landing navigation,
+the skip link and the document title (the dashboard keeps the title from
+`index.html`).
+
+### Themes
+
+Light and dark are the same tokens with different values, so no component knows
+which theme is active. `src/index.css` declares every semantic name twice: once in
+`:root` and once in `.dark`, and Tailwind's utilities read them through
+`@theme inline` (`--color-surface: var(--c-surface)`), which is what lets a class
+as ordinary as `bg-surface` follow the theme at runtime.
+
+Two rules keep the dark theme honest:
+
+- **Some surfaces never change.** The identity navy is the brand plate, so the
+  sidebar panel, the mobile brand chip and the landing hero stay navy in both
+  themes. Their type therefore cannot use themeable tokens: it uses `on-navy`,
+  `on-navy-muted` and `on-navy-strong`, and `--c-on-brand` for the label on a
+  cyan primary button (white on light, navy on dark).
+- **The `navy-*` scale is fixed brand colour, not text colour.** Headings and
+  subjects use `text-strong`, body copy `text-ink`/`text-ink-muted`/`text-ink-subtle`.
+  Reaching for `text-navy-900` on a dark background is the bug this avoids.
+
+The preference is `system` | `light` | `dark`, stored under
+`centurion.theme` and cycled by `ThemeToggle` (sidebar footer, and the landing
+header). `src/lib/theme.ts` owns the resolution rules; the inline script at the
+top of `index.html` applies them before the first paint so a stored dark
+preference never flashes a light page. `color-scheme` and the `theme-color` meta
+tag follow the resolved theme, so form controls and the browser chrome match.
+
+### Brand assets and theming
+
+The dashboard is skinned from the Centurion visual identity. The raw design
+deliverables live in `apps/dashboard/public/assets` and are never served to the
+browser; `apps/dashboard/scripts/generate-brand-assets.py` derives the small PNGs
+the app actually loads into `apps/dashboard/public/brand`:
+
+| Asset                       | Used for                                                |
+| --------------------------- | ------------------------------------------------------- |
+| `mark.png`                  | the helmet mark alone, on light chrome and empty states |
+| `logo-lockup.png`           | the official lockup: mark + "Centurion" + the tagline   |
+| `icon-192` / `icon-512`     | install icons and the web manifest                      |
+| `favicon.ico`, `-16`, `-32` | the browser tab, referenced from `index.html`           |
+| `apple-touch-icon.png`      | the iOS home-screen icon                                |
+
+The identity's tagline is **"From logs to action."** and its wordmark is
+sentence-case _Centurion_ — both matter: the lockup is white type drawn for the
+navy plate, so the sidebar panel and the mobile top bar show it on navy (the
+mobile bar on a white surface wraps it in a navy chip), while light surfaces use
+`mark.png` with the wordmark set in the app's own type.
+
+```bash
+pnpm --filter @centurion/dashboard brand:assets   # requires Pillow + NumPy
+```
+
+The palette itself is one file: `apps/dashboard/src/index.css`. It defines the
+identity navy (`#021236`) and the cyan family the mark's gradient uses
+(`#0c60f0 -> #00ccfc -> #00e2fa`), plus the semantic names (`surface`/`line`/`ink`,
+`brand`, `success`/`danger`/`warning`/`info`) that every component consumes.
+Re-skinning the dashboard — including the `.bg-brand-gradient` accent used on
+cards, table headers and page headings — means editing those tokens, not the
+components.
 
 ### Migrations
 

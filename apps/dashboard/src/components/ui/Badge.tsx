@@ -7,9 +7,9 @@ export type BadgeVariant = 'neutral' | 'success' | 'warning' | 'danger' | 'info'
 const VARIANTS: Record<BadgeVariant, string> = {
   neutral: 'bg-surface-muted text-ink-muted ring-line',
   success: 'bg-success-50 text-success-700 ring-success-200',
-  warning: 'bg-warning-50 text-warning-700 ring-warning-200',
+  warning: 'bg-warning-50 text-warning-800 ring-warning-200',
   danger: 'bg-danger-50 text-danger-700 ring-danger-200',
-  info: 'bg-info-50 text-info-700 ring-info-200',
+  info: 'bg-brand-50 text-brand-800 ring-brand-200',
 };
 
 const DOT_VARIANTS: Record<BadgeVariant, string> = {
@@ -17,7 +17,7 @@ const DOT_VARIANTS: Record<BadgeVariant, string> = {
   success: 'bg-success-500',
   warning: 'bg-warning-500',
   danger: 'bg-danger-600',
-  info: 'bg-info-600',
+  info: 'bg-brand-500',
 };
 
 export interface BadgeProps {

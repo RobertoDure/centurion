@@ -4,10 +4,27 @@ import { cn } from '../../lib/cn';
 import { Icon } from './Icon';
 import type { IconName } from './Icon';
 
-/** A bordered, softly raised surface — the base container for content blocks. */
-export function Card({ className, children }: { className?: string; children: ReactNode }) {
+/**
+ * A bordered, softly raised surface — the base container for content blocks.
+ * Set `accent` to hang the Centurion gradient off the top edge.
+ */
+export function Card({
+  className,
+  accent = false,
+  children,
+}: {
+  className?: string;
+  accent?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className={cn('rounded-card border border-line bg-surface shadow-card', className)}>
+    <div
+      className={cn(
+        'relative overflow-hidden rounded-card border border-line bg-surface shadow-card',
+        className,
+      )}
+    >
+      {accent && <div aria-hidden="true" className="bg-brand-gradient h-1 w-full" />}
       {children}
     </div>
   );
@@ -31,12 +48,12 @@ export function CardHeader({ title, description, action, icon, className }: Card
     >
       <div className="flex min-w-0 items-start gap-2.5">
         {icon !== undefined && (
-          <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md bg-brand-50 text-brand-700">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100">
             <Icon name={icon} className="h-4 w-4" />
           </span>
         )}
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-ink">{title}</h2>
+          <h2 className="text-sm font-semibold text-strong">{title}</h2>
           {description !== undefined && (
             <p className="mt-0.5 text-xs text-ink-subtle">{description}</p>
           )}
@@ -55,7 +72,7 @@ export function CardFooter({ className, children }: { className?: string; childr
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3',
+        'flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface-subtle px-4 py-3',
         className,
       )}
     >
@@ -82,6 +99,14 @@ const STAT_ICON_TONES: Record<StatTone, string> = {
   warning: 'bg-warning-50 text-warning-700',
 };
 
+const STAT_BARS: Record<StatTone, string> = {
+  default: 'bg-line-strong',
+  brand: 'bg-brand-gradient',
+  success: 'bg-success-500',
+  danger: 'bg-danger-500',
+  warning: 'bg-warning-500',
+};
+
 /** A compact KPI tile: label, optional icon and an arbitrary value slot. */
 export function StatCard({
   label,
@@ -98,8 +123,13 @@ export function StatCard({
 }) {
   return (
     <div
-      className={cn('rounded-card border bg-surface p-4 shadow-card', STAT_TONES[tone], className)}
+      className={cn(
+        'relative overflow-hidden rounded-card border bg-surface p-4 shadow-card',
+        STAT_TONES[tone],
+        className,
+      )}
     >
+      <span aria-hidden="true" className={cn('absolute inset-x-0 top-0 h-0.5', STAT_BARS[tone])} />
       <div className="flex items-center gap-2">
         {icon !== undefined && (
           <span className={cn('grid h-6 w-6 place-items-center rounded-md', STAT_ICON_TONES[tone])}>

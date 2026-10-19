@@ -1,0 +1,25 @@
+const { chromium } = require('@playwright/test');
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
+  const page = await ctx.newPage();
+  await page.goto('http://127.0.0.1:3099/?token=' + process.env.DSH_TOKEN, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(4000);
+  await page.getByRole('button', { name: 'New session' }).first().click();
+  await page.waitForTimeout(2000);
+  const mode = await page.evaluate(() => document.body.innerText.slice(0, 400));
+  const box = page.locator('textarea, [contenteditable="true"]').first();
+  await box.click();
+  await box.fill('Reply with only the comma-separated names of your tools. Do not call any.');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(50000);
+  const text = await page.evaluate(() => document.body.innerText);
+  const low = text.toLowerCase();
+  console.log('mode snippet:', JSON.stringify(mode.split('\n').slice(0,6)));
+  console.log('has terminal_open :', low.includes('terminal_open'));
+  console.log('has str_replace_editor :', low.includes('str_replace_editor'));
+  const i = low.lastIndexOf('ask_user_question');
+  console.log('list area:', text.slice(Math.max(0, i-120), i+420));
+  await ctx.close();
+  await browser.close();
+})();

@@ -95,7 +95,7 @@ export function RuleEditorForm({ initialValues, ruleId, onSaved }: RuleEditorFor
       if (onSaved !== undefined) {
         onSaved(saved);
       } else {
-        navigate('/');
+        navigate('/dashboard');
       }
     } catch (caught) {
       toast({
@@ -168,7 +168,7 @@ export function RuleEditorForm({ initialValues, ruleId, onSaved }: RuleEditorFor
                 'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset transition-colors',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2',
                 isActive
-                  ? 'bg-brand-600 text-white ring-brand-600'
+                  ? 'bg-brand-600 text-on-brand ring-brand-600'
                   : isDone
                     ? 'bg-success-50 text-success-700 ring-success-200 hover:bg-success-100'
                     : 'bg-surface text-ink-muted ring-line-strong hover:bg-surface-muted',

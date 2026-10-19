@@ -50,7 +50,7 @@ export function QuestionStep({ value, onChange }: QuestionStepProps) {
             className={cn(
               'inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-medium',
               value.type === option.value
-                ? 'border-brand-600 bg-brand-600 text-white'
+                ? 'border-brand-600 bg-brand-600 text-on-brand'
                 : 'border-line-strong bg-white text-ink-muted',
             )}
           >

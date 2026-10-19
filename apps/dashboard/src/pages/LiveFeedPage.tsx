@@ -54,11 +54,11 @@ export function LiveFeedPage() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <StatCard label="Logs processed" icon="activity" tone="brand">
-          <p className="text-2xl font-semibold tabular-nums text-ink">{logs.length}</p>
+          <p className="text-2xl font-semibold tabular-nums text-strong">{logs.length}</p>
           <p className="mt-0.5 text-xs text-ink-subtle">of {MAX_ROWS} retained</p>
         </StatCard>
         <StatCard label="Recent flags" icon="flags" tone={flags.length > 0 ? 'warning' : 'default'}>
-          <p className="text-2xl font-semibold tabular-nums text-ink">{flags.length}</p>
+          <p className="text-2xl font-semibold tabular-nums text-strong">{flags.length}</p>
           <p className="mt-0.5 text-xs text-ink-subtle">latest 100 shown</p>
         </StatCard>
       </div>

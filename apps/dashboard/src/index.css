@@ -3,91 +3,313 @@
 /*
  * Centurion design tokens.
  *
- * The palette follows the reference dashboard: a warm neutral canvas with white
- * surfaces, a single brand blue for primary actions, and red/green/amber for
- * failure, healthy and attention states. Components consume the semantic names
- * (surface/line/ink, brand, success/danger/warning/info) so a palette change is
- * a one-file edit.
+ * The palette is taken from the Centurion visual identity artwork
+ * (public/assets, distilled into public/brand by scripts/generate-brand-assets.py):
+ *
+ *   navy  #021236  the identity plate — chrome, headings, deep surfaces
+ *   blue  #0c60f0  -> cyan #00ccfc -> #00e2fa  the gradient carried by the mark
+ *
+ * Light and dark are the same token names with different values, so components
+ * are written once against the semantic names (surface/line/ink, brand, navy,
+ * success/danger/warning/info) and simply follow the theme. The `inline` keyword
+ * keeps Tailwind's utilities pointing at the custom properties instead of baking
+ * today's values into each class, which is what lets `.dark` re-point them.
  */
-@theme {
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
   --font-sans:
     'Segoe UI', ui-sans-serif, system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
   --font-mono:
     ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Liberation Mono', monospace;
 
-  /* Brand (Fluent blue) — primary actions, links, active navigation. */
-  --color-brand-50: #eff6fc;
-  --color-brand-100: #deecf9;
-  --color-brand-200: #c7e0f4;
-  --color-brand-300: #71afe5;
-  --color-brand-400: #2b88d8;
-  --color-brand-500: #0078d4;
-  --color-brand-600: #106ebe;
-  --color-brand-700: #005a9e;
-  --color-brand-800: #004578;
-  --color-brand-900: #003352;
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-surface-subtle: var(--c-surface-subtle);
+  --color-surface-muted: var(--c-surface-muted);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-ink: var(--c-ink);
+  --color-ink-muted: var(--c-ink-muted);
+  --color-ink-subtle: var(--c-ink-subtle);
 
-  /* Neutrals — canvas, surfaces, borders and text. */
-  --color-canvas: #f3f2f1;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #faf9f8;
-  --color-surface-muted: #f0efee;
-  --color-line: #e0dddb;
-  --color-line-strong: #c8c6c4;
-  --color-ink: #1b1a19;
-  --color-ink-muted: #484644;
-  --color-ink-subtle: #797775;
+  /* Strong headings/subjects, and label text drawn on the identity navy (which
+     stays navy in both themes, so its text tokens must not follow the theme). */
+  --color-strong: var(--c-strong);
+  --color-on-navy: var(--c-on-navy);
+  --color-on-navy-muted: var(--c-on-navy-muted);
+  --color-on-navy-strong: var(--c-on-navy-strong);
+  /* Text placed on a bg-brand-600 primary button, which differs per theme. */
+  --color-on-brand: var(--c-on-brand);
 
-  /* Semantic status scales. */
-  --color-success-50: #f1faf1;
-  --color-success-100: #dff6dd;
-  --color-success-200: #9fd89f;
-  --color-success-300: #6cc06c;
-  --color-success-500: #107c10;
-  --color-success-600: #0e700e;
-  --color-success-700: #0b5a0b;
-  --color-success-800: #094509;
-  --color-success-900: #063306;
+  --color-brand-50: var(--c-brand-50);
+  --color-brand-100: var(--c-brand-100);
+  --color-brand-200: var(--c-brand-200);
+  --color-brand-300: var(--c-brand-300);
+  --color-brand-400: var(--c-brand-400);
+  --color-brand-500: var(--c-brand-500);
+  --color-brand-600: var(--c-brand-600);
+  --color-brand-700: var(--c-brand-700);
+  --color-brand-800: var(--c-brand-800);
+  --color-brand-900: var(--c-brand-900);
 
-  --color-danger-50: #fdf3f4;
-  --color-danger-100: #fde7e9;
-  --color-danger-200: #f1bbbc;
-  --color-danger-300: #e58b8e;
-  --color-danger-400: #d97074;
-  --color-danger-500: #d13438;
-  --color-danger-600: #c50f1f;
-  --color-danger-700: #a4262c;
-  --color-danger-800: #7a1a1f;
-  --color-danger-900: #4d1215;
+  --color-navy-50: var(--c-navy-50);
+  --color-navy-100: var(--c-navy-100);
+  --color-navy-200: var(--c-navy-200);
+  --color-navy-300: var(--c-navy-300);
+  --color-navy-400: var(--c-navy-400);
+  --color-navy-500: var(--c-navy-500);
+  --color-navy-600: var(--c-navy-600);
+  --color-navy-700: var(--c-navy-700);
+  --color-navy-800: var(--c-navy-800);
+  --color-navy-900: var(--c-navy-900);
+  --color-navy-950: var(--c-navy-950);
 
-  --color-warning-50: #fff9f5;
-  --color-warning-100: #fdf3e7;
-  --color-warning-200: #f5d9a8;
-  --color-warning-300: #eebb5c;
-  --color-warning-500: #bc4b09;
-  --color-warning-600: #a33d07;
-  --color-warning-700: #8a3707;
-  --color-warning-800: #6b2a05;
-  --color-warning-900: #4a1d04;
+  --color-success-50: var(--c-success-50);
+  --color-success-100: var(--c-success-100);
+  --color-success-200: var(--c-success-200);
+  --color-success-300: var(--c-success-300);
+  --color-success-500: var(--c-success-500);
+  --color-success-600: var(--c-success-600);
+  --color-success-700: var(--c-success-700);
+  --color-success-800: var(--c-success-800);
+  --color-success-900: var(--c-success-900);
 
-  --color-info-50: #f4f9fd;
-  --color-info-100: #e5f1fb;
-  --color-info-200: #b3d7f2;
-  --color-info-500: #0078d4;
-  --color-info-600: #106ebe;
-  --color-info-700: #005a9e;
-  --color-info-800: #004578;
-  --color-info-900: #003352;
+  --color-danger-50: var(--c-danger-50);
+  --color-danger-100: var(--c-danger-100);
+  --color-danger-200: var(--c-danger-200);
+  --color-danger-300: var(--c-danger-300);
+  --color-danger-400: var(--c-danger-400);
+  --color-danger-500: var(--c-danger-500);
+  --color-danger-600: var(--c-danger-600);
+  --color-danger-700: var(--c-danger-700);
+  --color-danger-800: var(--c-danger-800);
+  --color-danger-900: var(--c-danger-900);
+
+  --color-warning-50: var(--c-warning-50);
+  --color-warning-100: var(--c-warning-100);
+  --color-warning-200: var(--c-warning-200);
+  --color-warning-300: var(--c-warning-300);
+  --color-warning-500: var(--c-warning-500);
+  --color-warning-600: var(--c-warning-600);
+  --color-warning-700: var(--c-warning-700);
+  --color-warning-800: var(--c-warning-800);
+  --color-warning-900: var(--c-warning-900);
+
+  --color-info-50: var(--c-info-50);
+  --color-info-100: var(--c-info-100);
+  --color-info-200: var(--c-info-200);
+  --color-info-500: var(--c-info-500);
+  --color-info-600: var(--c-info-600);
+  --color-info-700: var(--c-info-700);
+  --color-info-800: var(--c-info-800);
+  --color-info-900: var(--c-info-900);
 
   --radius-card: 0.75rem;
-  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 1px 3px 0 rgb(0 0 0 / 0.06);
-  --shadow-raised: 0 4px 12px -2px rgb(0 0 0 / 0.1), 0 2px 6px -2px rgb(0 0 0 / 0.06);
-  --shadow-pop: 0 18px 48px -12px rgb(0 0 0 / 0.3);
+  --shadow-card: var(--c-shadow-card);
+  --shadow-raised: var(--c-shadow-raised);
+  --shadow-pop: var(--c-shadow-pop);
+  --shadow-brand: var(--c-shadow-brand);
+
+  /* Ambient wash behind the app shell. A token so `.dark` can re-point it: the
+     .bg-canvas-wash rule below is deliberately unlayered and would otherwise win
+     over any layered utility. */
+  --gradient-canvas-wash:
+    radial-gradient(1100px 520px at 12% -8%, rgb(0 180 240 / 0.09), transparent 62%),
+    radial-gradient(900px 480px at 100% 0%, rgb(2 18 54 / 0.06), transparent 58%);
+}
+
+/* ---------------------------------------------------------------- light --- */
+:root {
+  color-scheme: light;
+
+  --c-canvas: #f2f5fa;
+  --c-surface: #ffffff;
+  --c-surface-subtle: #f7f9fc;
+  --c-surface-muted: #eaeff7;
+  --c-line: #dde4ef;
+  --c-line-strong: #c2cddf;
+  --c-ink: #0a1733;
+  --c-ink-muted: #41506b;
+  --c-ink-subtle: #5f6d86;
+  --c-strong: #0a1a42;
+  --c-on-navy: #eef2fa;
+  --c-on-navy-muted: #b3c4e3;
+  --c-on-navy-strong: #d9e2f2;
+  --c-on-brand: #ffffff;
+
+  --c-brand-50: #ecfcff;
+  --c-brand-100: #d3f6fe;
+  --c-brand-200: #a9ecfd;
+  --c-brand-300: #6fdcfb;
+  --c-brand-400: #2cc8f9;
+  --c-brand-500: #00b4f0;
+  --c-brand-600: #0478ad;
+  --c-brand-700: #036b9c;
+  --c-brand-800: #0a628d;
+  --c-brand-900: #0e4f72;
+
+  --c-navy-50: #eef2fa;
+  --c-navy-100: #d9e2f2;
+  --c-navy-200: #b3c4e3;
+  --c-navy-300: #8299c4;
+  --c-navy-400: #556c98;
+  --c-navy-500: #324b78;
+  --c-navy-600: #1c3160;
+  --c-navy-700: #10254e;
+  --c-navy-800: #0a1a42;
+  --c-navy-900: #021236;
+  --c-navy-950: #010a22;
+
+  --c-success-50: #effaf3;
+  --c-success-100: #d8f3e2;
+  --c-success-200: #a6e3bf;
+  --c-success-300: #6fd097;
+  --c-success-500: #12a150;
+  --c-success-600: #0d8a43;
+  --c-success-700: #0a6f37;
+  --c-success-800: #08552a;
+  --c-success-900: #053d1f;
+
+  --c-danger-50: #fdf2f4;
+  --c-danger-100: #fce3e7;
+  --c-danger-200: #f6bcc5;
+  --c-danger-300: #ef8e9d;
+  --c-danger-400: #e4657a;
+  --c-danger-500: #d92d4f;
+  --c-danger-600: #c81e42;
+  --c-danger-700: #a41634;
+  --c-danger-800: #7c1026;
+  --c-danger-900: #570b1b;
+
+  --c-warning-50: #fff8eb;
+  --c-warning-100: #feeecd;
+  --c-warning-200: #fbd894;
+  --c-warning-300: #f5bd52;
+  --c-warning-500: #d97a06;
+  --c-warning-600: #b86405;
+  --c-warning-700: #935006;
+  --c-warning-800: #6f3c07;
+  --c-warning-900: #4d2905;
+
+  --c-info-50: #eef8fe;
+  --c-info-100: #d8effc;
+  --c-info-200: #a9dcf8;
+  --c-info-500: #0b8fd0;
+  --c-info-600: #0a78b0;
+  --c-info-700: #0b628f;
+  --c-info-800: #0b4c6f;
+  --c-info-900: #0a3a55;
+
+  --c-shadow-card: 0 1px 2px 0 rgb(2 18 54 / 0.04), 0 1px 3px 0 rgb(2 18 54 / 0.07);
+  --c-shadow-raised: 0 6px 16px -4px rgb(2 18 54 / 0.14), 0 2px 6px -2px rgb(2 18 54 / 0.08);
+  --c-shadow-pop: 0 24px 56px -16px rgb(2 18 54 / 0.35);
+  --c-shadow-brand: 0 8px 20px -8px rgb(0 180 240 / 0.45);
+}
+
+/* ----------------------------------------------------------------- dark --- */
+.dark {
+  color-scheme: dark;
+
+  /* Surfaces step *up* towards the light: the canvas is the plate, cards sit
+     above it, and the identity navy doubles as the deepest surface. */
+  --c-canvas: #04102c;
+  --c-surface: #0a1a3e;
+  --c-surface-subtle: #0d2350;
+  --c-surface-muted: #122a5c;
+  --c-line: #1c3468;
+  --c-line-strong: #2e4a8a;
+  --c-ink: #eef2fa;
+  --c-ink-muted: #adbbd8;
+  --c-ink-subtle: #8291b4;
+  --c-strong: #ffffff;
+  /* The navy panels are unchanged in dark mode, so their type stays as drawn. */
+  --c-on-navy: #eef2fa;
+  --c-on-navy-muted: #b3c4e3;
+  --c-on-navy-strong: #d9e2f2;
+  /* Cyan buttons get brighter on a dark canvas, so their label flips to navy. */
+  --c-on-brand: #02122f;
+
+  /* Interactive cyan must sit *above* a dark canvas, so the scale is mirrored:
+     the low steps become the deep tints used for panels, tints and rings. */
+  --c-brand-50: #08284a;
+  --c-brand-100: #d9f6fe;
+  --c-brand-200: #b6edfd;
+  --c-brand-300: #4fd0f7;
+  --c-brand-400: #2cc8f9;
+  --c-brand-500: #00b4f0;
+  /* The primary-button fill brightens on dark, so it reads against the canvas
+     while its label flips to navy (--c-on-brand). */
+  --c-brand-600: #4fd0f7;
+  --c-brand-700: #8ae2fb;
+  --c-brand-800: #b6edfd;
+  --c-brand-900: #d9f6fe;
+
+  /* "navy" is the text/heading colour on light, so it flips to the pale end. */
+  --c-navy-50: #0e2350;
+  --c-navy-100: #17356f;
+  --c-navy-200: #7f97c6;
+  --c-navy-300: #9fb0d4;
+  --c-navy-400: #b9c6e2;
+  --c-navy-500: #cbd5ea;
+  --c-navy-600: #d9e2f2;
+  --c-navy-700: #e5ebf7;
+  --c-navy-800: #eef2fa;
+  --c-navy-900: #021236;
+  --c-navy-950: #010a22;
+
+  --c-success-50: #06281a;
+  --c-success-100: #d8f3e2;
+  --c-success-200: #a6e3bf;
+  --c-success-300: #4ade8c;
+  --c-success-500: #34d17f;
+  --c-success-600: #4ade8c;
+  --c-success-700: #7ce8ab;
+  --c-success-800: #a6e3bf;
+  --c-success-900: #d8f3e2;
+
+  --c-danger-50: #2d0a14;
+  --c-danger-100: #fce3e7;
+  --c-danger-200: #fbc0ca;
+  --c-danger-300: #ef7189;
+  --c-danger-400: #ef7189;
+  --c-danger-500: #e0526f;
+  --c-danger-600: #ef7189;
+  --c-danger-700: #f79aab;
+  --c-danger-800: #fbc0ca;
+  --c-danger-900: #fce3e7;
+
+  --c-warning-50: #2a1a04;
+  --c-warning-100: #fff8eb;
+  --c-warning-200: #feeecd;
+  --c-warning-300: #f6b455;
+  --c-warning-500: #f0a02a;
+  --c-warning-600: #f6b455;
+  --c-warning-700: #f6b455;
+  --c-warning-800: #feeecd;
+  --c-warning-900: #fff8eb;
+
+  --c-info-50: #062338;
+  --c-info-100: #e3f4fd;
+  --c-info-200: #c7e9fa;
+  --c-info-500: #38a9e0;
+  --c-info-600: #5cbfe9;
+  --c-info-700: #9ad9f4;
+  --c-info-800: #c7e9fa;
+  --c-info-900: #e3f4fd;
+
+  --c-shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.4), 0 1px 3px 0 rgb(0 0 0 / 0.3);
+  --c-shadow-raised: 0 8px 20px -6px rgb(0 0 0 / 0.55), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+  --c-shadow-pop: 0 28px 64px -16px rgb(0 0 0 / 0.7);
+  --c-shadow-brand: 0 8px 22px -10px rgb(0 180 240 / 0.55);
+
+  --gradient-canvas-wash:
+    radial-gradient(1100px 520px at 12% -8%, rgb(0 180 240 / 0.12), transparent 62%),
+    radial-gradient(900px 480px at 100% 0%, rgb(38 121 204 / 0.1), transparent 58%);
 }
 
 @layer base {
   html {
-    color-scheme: light;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -131,6 +353,32 @@
   *::-webkit-scrollbar-track {
     background: transparent;
   }
+
+  /* Surfaces painted in the identity navy keep light type in *both* themes,
+     because the plate itself does not change. */
+  .on-navy {
+    color: #ffffff;
+  }
+}
+
+@layer utilities {
+  /* The mark's gradient, reused for accent bars, rules and active states. */
+  .bg-brand-gradient {
+    background-image: linear-gradient(
+      100deg,
+      var(--color-navy-700) 0%,
+      var(--color-brand-800) 22%,
+      var(--color-brand-500) 62%,
+      var(--color-brand-300) 100%
+    );
+  }
+}
+
+/* Unlayered on purpose: the wash has to beat Tailwind's `bg-canvas`, and it is
+   driven by the themeable --gradient-canvas-wash token above. */
+.bg-canvas-wash {
+  background-image: var(--gradient-canvas-wash);
+  background-repeat: no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {

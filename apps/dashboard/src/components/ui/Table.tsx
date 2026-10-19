@@ -10,6 +10,7 @@ export interface TableProps {
 export function Table({ children, className }: TableProps) {
   return (
     <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
+      <div aria-hidden="true" className="bg-brand-gradient h-1 w-full" />
       <div className="overflow-x-auto">
         <table className={cn('min-w-full divide-y divide-line text-left text-sm', className)}>
           {children}
@@ -20,7 +21,7 @@ export function Table({ children, className }: TableProps) {
 }
 
 export function TableHead({ children }: { children: ReactNode }) {
-  return <thead className="bg-surface-subtle">{children}</thead>;
+  return <thead className="bg-navy-50/70">{children}</thead>;
 }
 
 export function TableBody({ children }: { children: ReactNode }) {
@@ -29,7 +30,7 @@ export function TableBody({ children }: { children: ReactNode }) {
 
 export function TableRow({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <tr className={cn('align-top transition-colors hover:bg-surface-subtle', className)}>
+    <tr className={cn('align-top transition-colors hover:bg-brand-50/60', className)}>
       {children}
     </tr>
   );
@@ -44,7 +45,7 @@ export function TableHeaderCell({
     <th
       scope="col"
       className={cn(
-        'whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide text-ink-subtle',
+        'whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide text-strong',
         className,
       )}
       {...rest}

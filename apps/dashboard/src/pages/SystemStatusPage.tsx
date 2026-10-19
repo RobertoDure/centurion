@@ -78,7 +78,10 @@ export function SystemStatusPage() {
           icon="activity"
           tone={lag !== undefined && lag > 0 ? 'warning' : 'success'}
         >
-          <span data-testid="consumer-lag" className="text-2xl font-semibold tabular-nums text-ink">
+          <span
+            data-testid="consumer-lag"
+            className="text-2xl font-semibold tabular-nums text-strong"
+          >
             {lag ?? '—'}
           </span>
           <p className="mt-0.5 text-xs text-ink-subtle">messages behind</p>
@@ -91,7 +94,7 @@ export function SystemStatusPage() {
         >
           <span
             data-testid="jev-error-rate"
-            className="text-2xl font-semibold tabular-nums text-ink"
+            className="text-2xl font-semibold tabular-nums text-strong"
           >
             {status.jevErrorRate === undefined ? '—' : formatPercent(status.jevErrorRate, 2)}
           </span>
@@ -105,7 +108,7 @@ export function SystemStatusPage() {
           icon="database"
           tone={status.dlqTotal > 0 ? 'warning' : 'success'}
         >
-          <span data-testid="dlq-total" className="text-2xl font-semibold tabular-nums text-ink">
+          <span data-testid="dlq-total" className="text-2xl font-semibold tabular-nums text-strong">
             {status.dlqTotal}
           </span>
           <p className="mt-0.5 text-xs text-ink-subtle">

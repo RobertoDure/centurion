@@ -1,0 +1,25 @@
+const { chromium } = require('@playwright/test');
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
+  const page = await ctx.newPage();
+  await page.goto('http://127.0.0.1:3099/?token=' + process.env.DSH_TOKEN, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(4500);
+  await page.getByRole('button', { name: 'New session' }).first().click();
+  await page.waitForTimeout(2500);
+  const box = page.locator('textarea, [contenteditable="true"]').first();
+  await box.click();
+  await box.fill('Reply with only the comma-separated names of your tools. Do not call any.');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(55000);
+  const text = await page.evaluate(() => document.body.innerText);
+  const low = text.toLowerCase();
+  console.log('terminal_open        :', low.includes('terminal_open'));
+  console.log('terminal_send        :', low.includes('terminal_send'));
+  console.log('str_replace_editor   :', low.includes('str_replace_editor'));
+  const i = Math.max(low.lastIndexOf('ask_user_question'), low.lastIndexOf('bash,'));
+  console.log('--- tool list region ---');
+  console.log(text.slice(Math.max(0, i - 80), i + 500));
+  await ctx.close();
+  await browser.close();
+})();

@@ -97,17 +97,17 @@ export function RulesListPage() {
       {rulesQuery.data !== undefined && rules.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-3">
           <StatCard label="Total rules" icon="rules" tone="brand">
-            <p className="text-2xl font-semibold tabular-nums text-ink">{rules.length}</p>
+            <p className="text-2xl font-semibold tabular-nums text-strong">{rules.length}</p>
           </StatCard>
           <StatCard label="Enabled" icon="check" tone="success">
-            <p className="text-2xl font-semibold tabular-nums text-ink">{enabledCount}</p>
+            <p className="text-2xl font-semibold tabular-nums text-strong">{enabledCount}</p>
           </StatCard>
           <StatCard
             label="Needs attention"
             icon="alertTriangle"
             tone={invalidCount > 0 ? 'danger' : 'warning'}
           >
-            <p className="text-2xl font-semibold tabular-nums text-ink">{attentionCount}</p>
+            <p className="text-2xl font-semibold tabular-nums text-strong">{attentionCount}</p>
             <p className="mt-0.5 text-xs text-ink-subtle">
               {invalidCount} invalid · {attentionCount - invalidCount} disabled
             </p>

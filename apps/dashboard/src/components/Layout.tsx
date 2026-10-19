@@ -6,6 +6,7 @@ import { cn } from '../lib/cn';
 import { Badge } from './ui/Badge';
 import { Icon } from './ui/Icon';
 import type { IconName } from './ui/Icon';
+import { ThemeToggle } from './ui/ThemeToggle';
 
 interface NavEntry {
   to: string;
@@ -23,16 +24,16 @@ const NAV_SECTIONS: NavSection[] = [
   {
     label: 'Monitor',
     items: [
-      { to: '/', label: 'Rules', icon: 'rules', end: true },
-      { to: '/flags', label: 'Flags', icon: 'flags' },
-      { to: '/live', label: 'Live feed', icon: 'live' },
+      { to: '/dashboard', label: 'Rules', icon: 'rules', end: true },
+      { to: '/dashboard/flags', label: 'Flags', icon: 'flags' },
+      { to: '/dashboard/live', label: 'Live feed', icon: 'live' },
     ],
   },
   {
     label: 'Configure',
     items: [
-      { to: '/actions', label: 'Actions', icon: 'actions' },
-      { to: '/status', label: 'System status', icon: 'status' },
+      { to: '/dashboard/actions', label: 'Actions', icon: 'actions' },
+      { to: '/dashboard/status', label: 'System status', icon: 'status' },
     ],
   },
 ];
@@ -43,29 +44,59 @@ interface Crumb {
 }
 
 function crumbsFor(pathname: string): Crumb[] {
-  const home: Crumb = { label: 'Home', to: '/' };
-  if (pathname === '/') return [home, { label: 'Rules' }];
-  if (pathname === '/rules/new') return [home, { label: 'Rules', to: '/' }, { label: 'New rule' }];
-  if (/^\/rules\/[^/]+\/edit$/.test(pathname)) {
-    return [home, { label: 'Rules', to: '/' }, { label: 'Edit rule' }];
+  const app: Crumb = { label: 'Dashboard', to: '/dashboard' };
+  if (pathname === '/dashboard') return [app, { label: 'Rules' }];
+  if (pathname === '/dashboard/rules/new') {
+    return [app, { label: 'Rules' }, { label: 'New rule' }];
   }
-  if (pathname === '/flags') return [home, { label: 'Flags' }];
-  if (pathname === '/actions') return [home, { label: 'Actions' }];
-  if (pathname === '/live') return [home, { label: 'Live feed' }];
-  if (pathname === '/status') return [home, { label: 'System status' }];
-  return [home, { label: 'Not found' }];
+  if (/^\/dashboard\/rules\/[^/]+\/edit$/.test(pathname)) {
+    return [app, { label: 'Rules' }, { label: 'Edit rule' }];
+  }
+  if (pathname === '/dashboard/flags') return [app, { label: 'Flags' }];
+  if (pathname === '/dashboard/actions') return [app, { label: 'Actions' }];
+  if (pathname === '/dashboard/live') return [app, { label: 'Live feed' }];
+  if (pathname === '/dashboard/status') return [app, { label: 'System status' }];
+  return [app, { label: 'Not found' }];
 }
 
-function Brand() {
+/**
+ * The brand block. The official lockup (helmet mark + "Centurion" + the
+ * "From logs to action." tagline) is white type drawn for the navy plate, so
+ * both placements give it that plate: the sidebar panel is navy itself, and the
+ * mobile top bar sits on a white surface and therefore wraps it in a navy chip.
+ */
+function Brand({ compact = false }: { compact?: boolean }) {
+  if (compact) {
+    return (
+      <Link
+        to="/dashboard"
+        aria-label="Centurion — from logs to action"
+        className="flex items-center rounded-md focus-visible:outline-none"
+      >
+        <img src="/brand/logo-lockup.png" alt="" width={640} height={133} className="h-6 w-auto" />
+        <span className="sr-only">Centurion</span>
+      </Link>
+    );
+  }
+
   return (
-    <Link to="/" className="flex items-center gap-2.5 rounded-md focus-visible:outline-none">
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-sm">
-        <Icon name="shield" className="h-4.5 w-4.5" />
-      </span>
-      <span className="leading-tight">
-        <span className="block text-sm font-semibold tracking-tight text-ink">Centurion</span>
-        <span className="block text-xs text-ink-subtle">Rule engine</span>
-      </span>
+    <Link
+      to="/dashboard"
+      aria-label="Centurion — from logs to action"
+      className="on-navy relative block overflow-hidden rounded-card bg-navy-900 px-4 py-4 shadow-card transition-shadow hover:shadow-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-brand-500/25 blur-2xl"
+      />
+      <img
+        src="/brand/logo-lockup.png"
+        alt=""
+        width={640}
+        height={133}
+        className="relative h-10 w-auto"
+      />
+      <span className="sr-only">Centurion — from logs to action</span>
     </Link>
   );
 }
@@ -79,8 +110,8 @@ function SidebarLink({ to, label, icon, end }: NavEntry) {
         cn(
           'relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
           isActive
-            ? 'bg-brand-50 text-brand-700'
-            : 'text-ink-muted hover:bg-surface-muted hover:text-ink',
+            ? 'bg-brand-50 text-strong'
+            : 'text-ink-muted hover:bg-surface-muted hover:text-strong',
         )
       }
     >
@@ -89,7 +120,7 @@ function SidebarLink({ to, label, icon, end }: NavEntry) {
           {isActive && (
             <span
               aria-hidden="true"
-              className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-brand-600"
+              className="bg-brand-gradient absolute inset-y-1.5 left-0 w-[3px] rounded-full"
             />
           )}
           <Icon
@@ -134,7 +165,7 @@ function Breadcrumbs() {
                   {crumb.label}
                 </Link>
               ) : (
-                <span className="truncate font-medium text-ink">{crumb.label}</span>
+                <span className="truncate font-semibold text-strong">{crumb.label}</span>
               )}
             </li>
           );
@@ -147,20 +178,20 @@ function Breadcrumbs() {
 function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-2 px-4 py-4">
+      <div className="flex items-center justify-between gap-2 px-3 pt-3">
         <Brand />
         <button
           type="button"
           aria-label="Close navigation"
           onClick={onNavigate}
-          className="grid h-8 w-8 place-items-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 lg:hidden"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 lg:hidden"
         >
           <Icon name="close" className="h-4.5 w-4.5" />
         </button>
       </div>
       <nav
         aria-label="Main"
-        className="flex-1 space-y-6 overflow-y-auto px-3 pb-4"
+        className="flex-1 space-y-6 overflow-y-auto px-3 pb-4 pt-5"
         onClick={onNavigate}
       >
         {NAV_SECTIONS.map((section) => (
@@ -181,9 +212,20 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
       <div className="border-t border-line px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <LiveIndicator />
-          <span className="text-xs text-ink-subtle">v0.0.0</span>
+          <div className="flex items-center gap-1">
+            <span className="font-mono text-xs text-ink-subtle">v0.0.0</span>
+            <ThemeToggle />
+          </div>
         </div>
+        <Link
+          to="/"
+          className="mt-2 inline-flex items-center gap-1.5 rounded text-xs font-medium text-ink-subtle transition-colors hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+        >
+          <Icon name="arrowLeft" className="h-3.5 w-3.5" />
+          About Centurion
+        </Link>
       </div>
+      <div aria-hidden="true" className="bg-brand-gradient h-1 w-full" />
     </div>
   );
 }
@@ -206,28 +248,33 @@ export function Layout() {
   }, [mobileOpen]);
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="bg-canvas-wash min-h-screen bg-canvas">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand-600 focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand-600 focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-on-brand"
       >
         Skip to content
       </a>
 
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-surface px-4 py-3 lg:hidden">
-        <button
-          type="button"
-          aria-label="Open navigation"
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen(true)}
-          className="grid h-9 w-9 place-items-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
-        >
-          <Icon name="menu" className="h-5 w-5" />
-        </button>
-        <Brand />
-        <div className="ml-auto">
-          <LiveIndicator />
+      <div className="sticky top-0 z-30 border-b border-line bg-surface lg:hidden">
+        <div aria-hidden="true" className="bg-brand-gradient h-1 w-full" />
+        <div className="flex items-center gap-3 px-4 py-3">
+          <button
+            type="button"
+            aria-label="Open navigation"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen(true)}
+            className="grid h-9 w-9 place-items-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+          >
+            <Icon name="menu" className="h-5 w-5" />
+          </button>
+          <span className="on-navy flex items-center rounded-lg bg-navy-900 px-2.5 py-2">
+            <Brand compact />
+          </span>
+          <div className="ml-auto">
+            <LiveIndicator />
+          </div>
         </div>
       </div>
 
@@ -244,20 +291,21 @@ export function Layout() {
 
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-ink/40 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-30 bg-navy-900/50 backdrop-blur-sm lg:hidden"
           aria-hidden="true"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 hidden border-b border-line bg-surface/90 backdrop-blur lg:block">
+        <header className="sticky top-0 z-20 hidden border-b border-line bg-surface/85 backdrop-blur lg:block">
           <div className="flex items-center justify-between gap-4 px-6 py-3">
             <Breadcrumbs />
             <div className="flex items-center gap-3">
               <LiveIndicator />
             </div>
           </div>
+          <div aria-hidden="true" className="bg-brand-gradient h-px w-full opacity-40" />
         </header>
         <main id="main-content" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <Outlet />

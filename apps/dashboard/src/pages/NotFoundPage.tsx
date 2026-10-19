@@ -12,7 +12,7 @@ export function NotFoundPage() {
         title="Page not found"
         description="The page you were looking for does not exist or has moved."
         action={
-          <Link to="/" className={buttonClasses('primary', 'md')}>
+          <Link to="/dashboard" className={buttonClasses('primary', 'md')}>
             <Icon name="arrowLeft" className="h-4 w-4" />
             Back to rules
           </Link>

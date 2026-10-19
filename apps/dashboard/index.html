@@ -4,7 +4,39 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Centurion rule and action dashboard" />
+    <!-- The identity navy; the bootstrap below swaps it when dark is active. -->
+    <meta name="theme-color" content="#021236" />
     <title>Centurion</title>
+    <link rel="icon" href="/brand/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/brand/manifest.webmanifest" />
+    <script>
+      /*
+       * Runs before the first paint so a stored dark preference never flashes a
+       * light page. Kept dependency-free and mirroring src/lib/theme.ts:
+       * storage key "centurion.theme", class "dark", system as the fallback.
+       */
+      (function () {
+        var stored = null;
+        try {
+          stored = window.localStorage.getItem('centurion.theme');
+        } catch (error) {
+          stored = null;
+        }
+        var preference =
+          stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+        var dark =
+          preference === 'dark' ||
+          (preference === 'system' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#04102c' : '#021236');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

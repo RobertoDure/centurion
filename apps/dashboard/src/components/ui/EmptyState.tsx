@@ -23,14 +23,22 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line-strong bg-surface/60 px-6 py-12 text-center',
+        'flex flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line-strong bg-surface/70 px-6 py-12 text-center',
         className,
       )}
     >
-      <span className="grid h-11 w-11 place-items-center rounded-full bg-surface-muted text-ink-subtle">
-        <Icon name={icon} className="h-5 w-5" />
+      <span className="relative grid h-12 w-12 place-items-center">
+        <img
+          src="/brand/icon-192.png"
+          alt=""
+          aria-hidden="true"
+          width={192}
+          height={192}
+          className="absolute inset-0 h-12 w-12 rounded-xl opacity-20"
+        />
+        <Icon name={icon} className="relative h-5 w-5 text-strong" />
       </span>
-      <p className="text-sm font-semibold text-ink">{title}</p>
+      <p className="text-sm font-semibold text-strong">{title}</p>
       {description !== undefined && (
         <p className="max-w-md text-sm text-ink-subtle">{description}</p>
       )}
