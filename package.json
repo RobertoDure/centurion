@@ -17,10 +17,12 @@
     "build": "pnpm -r --if-present run build",
     "clean": "pnpm -r --if-present run clean",
     "infra:up": "docker compose -f infra/docker-compose.yml up -d",
+    "infra:mock": "docker compose -f infra/docker-compose.yml --profile mock up -d jev-mock",
     "infra:down": "docker compose -f infra/docker-compose.yml down -v",
     "infra:topics": "docker compose -f infra/docker-compose.yml run --rm kafka-init",
     "infra:logs": "docker compose -f infra/docker-compose.yml logs -f",
-    "e2e": "pnpm --filter @centurion/client-lib build && pnpm --filter @centurion/api test:e2e"
+    "e2e": "docker compose -f infra/docker-compose.yml --profile mock up -d jev-mock && pnpm --filter @centurion/client-lib build && pnpm --filter @centurion/api test:e2e",
+    "test:integration": "docker compose -f infra/docker-compose.yml --profile mock up -d jev-mock && pnpm --filter @centurion/api test:integration"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

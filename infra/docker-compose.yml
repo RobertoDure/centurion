@@ -53,7 +53,10 @@ services:
       retries: 30
       start_period: 20s
 
+  # Optional test double for the Jev API. Not started by `docker compose up`;
+  # enable it with `--profile mock` (pnpm infra:mock) for offline tests.
   jev-mock:
+    profiles: ['mock']
     build:
       context: ..
       dockerfile: apps/jev-mock/Dockerfile
