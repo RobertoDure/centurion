@@ -5,7 +5,8 @@ import { App } from './App';
 import './index.css';
 
 async function enableMocking(): Promise<void> {
-  if (!import.meta.env.DEV || import.meta.env.VITE_ENABLE_MSW === 'false') return;
+  // MSW is opt-in now: the dashboard talks to the real API by default.
+  if (!import.meta.env.DEV || import.meta.env.VITE_ENABLE_MSW !== 'true') return;
   const { worker } = await import('./mocks/browser');
   await worker.start({ onUnhandledRequest: 'bypass' });
 }

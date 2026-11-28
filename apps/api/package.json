@@ -5,7 +5,7 @@
   "type": "module",
   "main": "./src/index.ts",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -14,10 +14,10 @@
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "build": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx src/db/migrate.ts",
-    "openapi": "tsx src/openapi.ts",
+    "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate.ts",
+    "openapi": "tsx --env-file-if-exists=../../.env src/openapi.ts",
     "clean": "rm -rf dist coverage",
-    "soak": "tsx src/soak.ts"
+    "soak": "tsx --env-file-if-exists=../../.env src/soak.ts"
   },
   "dependencies": {
     "@centurion/contracts": "workspace:*",
