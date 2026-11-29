@@ -4,6 +4,8 @@
 -->
 <div align="center">
 
+<img src="apps/dashboard/public/brand/mark.png" alt="Centurion logo" width="96" height="96" />
+
 # Centurion
 
 **Kafka → Jev → Rules → Actions, with a live React dashboard.**
@@ -28,6 +30,7 @@ actions, and streams everything to a dashboard in real time.
 
 - [Overview](#overview)
 - [Features](#features)
+- [Screenshots](#screenshots)
 - [Architecture](#architecture)
 - [Tech stack](#tech-stack)
 - [Repository layout](#repository-layout)
@@ -93,6 +96,66 @@ Jev returns.
   live feed and flag history over SSE, and a system-status page.
 - **Strict toolchain** — TypeScript strict with `noUncheckedIndexedAccess`, no `any`, ESLint,
   Prettier, 100% coverage on contracts and the rule engine.
+
+## Screenshots
+
+The screenshots below show the main surfaces of the Centurion dashboard: authoring and testing a
+rule, inspecting the flags it produces, watching the live feed, and operating the actions and
+consumer. All images are stored in [docs/screenshots](docs/screenshots).
+
+### Rules
+
+The rules list is the dashboard's home: every rule shows its primitive, deterministic scope,
+current version, status and enabled toggle, with summary tiles for the totals. Rules whose stored
+JSONB fails validation, or that Jev auto-disabled, are surfaced rather than hidden.
+
+![Rules dashboard showing total, enabled and attention counts plus the rule table](docs/screenshots/rules-list.png)
+
+The editor is a five-step form — scope, question, condition, actions and test — backed by the same
+contracts schema the API enforces. Editing a saved rule writes the next immutable version.
+
+![Rule editor on the Question step, with primitive selection, instructions and criteria](docs/screenshots/rule-editor.png)
+
+The final step dry-runs the unsaved rule against a sample log envelope. The verdict, the typed
+answer and the token usage come back before the rule is saved or enabled.
+
+![Rule test panel showing a TRIGGERED verdict and a Noul probability of 86%](docs/screenshots/rule-test.png)
+
+### Flags and live telemetry
+
+Flag history supports rule, source, outcome and time filters. The table keeps invalid rows visible
+with their validation reason, while pagination stays server-side.
+
+![Flags page with filters and seven flags, including triggered, uncertain and invalid rows](docs/screenshots/flags.png)
+
+Opening a flag shows the exact answer Jev returned and the outbox executions for each action on the
+rule, so a triggered verdict can be traced end to end.
+
+![Flag details drawer showing the outcome, rule version, Noul answer and action execution](docs/screenshots/flag-details.png)
+
+The live feed consumes the same SSE stream as any external client, with `Last-Event-ID` replay.
+Processed logs arrive newest first in a virtualized list beside the flags they produced.
+
+![Live feed with ten processed logs, four recent flags and the connected stream state](docs/screenshots/live-feed.png)
+
+### Actions and operations
+
+Actions are the "run" half of a rule. Webhook secrets are write-only, and each row reports the
+latest outbox execution and its attempt count.
+
+![Actions page showing a webhook with a configured secret and a Kafka topic action, with execution status](docs/screenshots/actions.png)
+
+System status combines SSE consumer state with `/ready` and Prometheus `/metrics`: lag, Jev error
+rate, throttling, DLQ depth and the three readiness checks.
+
+![System status page showing a running consumer, lag, Jev error rate and readiness checks](docs/screenshots/system-status.png)
+
+### Landing page
+
+`/` is the public product page; the dashboard itself lives under `/dashboard`. It explains the
+pipeline, guarantees, rule primitives and API surface before linking into the app.
+
+![Centurion landing page hero with the pipeline diagram and dashboard call to action](docs/screenshots/landing-page.png)
 
 ## Architecture
 
@@ -186,6 +249,7 @@ centurion/
 │   ├── docker-compose.yml
 │   └── scripts/create-topics.sh
 ├── docs/               # DECISIONS, JEV_NOTES, RULE_AUTHORING, RUNBOOK, openapi.json
+│   └── screenshots/    # README screenshots from the dashboard
 ├── README.md
 └── PLAN.md
 ```
